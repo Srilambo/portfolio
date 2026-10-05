@@ -50,6 +50,7 @@ export default function About({ settings }: { settings: any }) {
           initial={{ opacity: 0, scale: 0.95 }}
           animate={isVisible ? { opacity: 1, scale: 1 } : {}}
           transition={{ duration: 0.8 }}
+          className="about-code-column"
           style={{ position: 'relative' }}
         >
           <div
@@ -71,32 +72,39 @@ export default function About({ settings }: { settings: any }) {
                 borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
               }}
             >
-              <div style={{ display: 'flex', gap: '0.4rem' }}>
+              <div style={{ display: 'flex', gap: '0.4rem', flexShrink: 0 }}>
                 <span style={{ width: 11, height: 11, borderRadius: '50%', background: '#ef4444' }} />
                 <span style={{ width: 11, height: 11, borderRadius: '50%', background: '#f59e0b' }} />
                 <span style={{ width: 11, height: 11, borderRadius: '50%', background: '#10b981' }} />
               </div>
-              <span style={{ fontSize: '0.75rem', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}>
+              <span style={{ fontSize: '0.75rem', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', padding: '0 0.5rem' }}>
                 {terminalFilename}
               </span>
-              <span style={{ fontSize: '0.75rem', color: 'var(--accent)', fontWeight: 600 }}>{terminalVersion}</span>
+              <span style={{ fontSize: '0.75rem', color: 'var(--accent)', fontWeight: 600, flexShrink: 0 }}>{terminalVersion}</span>
             </div>
 
             {/* Code Body */}
-            <div style={{ padding: '1.5rem', fontFamily: 'var(--font-mono)', fontSize: '0.85rem', lineHeight: 1.8 }}>
+            <div style={{
+              padding: 'clamp(1rem, 3.5vw, 1.5rem)',
+              fontFamily: 'var(--font-mono)',
+              fontSize: 'clamp(0.72rem, 2.3vw, 0.85rem)',
+              lineHeight: 1.8,
+              wordBreak: 'break-word',
+              overflowWrap: 'anywhere'
+            }}>
               <div>
                 <span style={{ color: '#38bdf8' }}>const</span> <span style={{ color: '#34d399' }}>developer</span> = &#123;
               </div>
-              <div style={{ paddingLeft: '1.25rem' }}>
+              <div style={{ paddingLeft: 'clamp(0.75rem, 2.5vw, 1.25rem)' }}>
                 <span style={{ color: '#94a3b8' }}>name:</span> <span style={{ color: '#34d399' }}>'{name}'</span>,
               </div>
-              <div style={{ paddingLeft: '1.25rem' }}>
+              <div style={{ paddingLeft: 'clamp(0.75rem, 2.5vw, 1.25rem)' }}>
                 <span style={{ color: '#94a3b8' }}>role:</span> <span style={{ color: '#fbbf24' }}>'{role}'</span>,
               </div>
-              <div style={{ paddingLeft: '1.25rem' }}>
+              <div style={{ paddingLeft: 'clamp(0.75rem, 2.5vw, 1.25rem)' }}>
                 <span style={{ color: '#94a3b8' }}>location:</span> <span style={{ color: '#34d399' }}>'{location}'</span>,
               </div>
-              <div style={{ paddingLeft: '1.25rem' }}>
+              <div style={{ paddingLeft: 'clamp(0.75rem, 2.5vw, 1.25rem)' }}>
                 <span style={{ color: '#94a3b8' }}>stack:</span> [
                 {stack.map((item: string, idx: number) => (
                   <span key={item}>
@@ -106,7 +114,7 @@ export default function About({ settings }: { settings: any }) {
                 ))}
                 ],
               </div>
-              <div style={{ paddingLeft: '1.25rem' }}>
+              <div style={{ paddingLeft: 'clamp(0.75rem, 2.5vw, 1.25rem)' }}>
                 <span style={{ color: '#94a3b8' }}>status:</span> <span style={{ color: '#10b981' }}>'{status}'</span>
               </div>
               <div>&#125;;</div>
@@ -114,7 +122,7 @@ export default function About({ settings }: { settings: any }) {
           </div>
 
           {/* Download CV Action Button under code terminal */}
-          <div style={{ marginTop: '1.75rem', display: 'flex', alignItems: 'center' }}>
+          <div className="about-cv-wrapper" style={{ marginTop: '1.75rem' }}>
             {(() => {
               const hasCustomCv = !!settings?.cvUrl;
               const isDocx =
@@ -221,8 +229,8 @@ export default function About({ settings }: { settings: any }) {
                     textDecoration: 'none',
                     display: 'inline-flex',
                     alignItems: 'center',
-                    gap: '1rem',
-                    padding: '0.85rem 1.6rem',
+                    gap: '0.85rem',
+                    padding: '0.85rem 1.4rem',
                     borderRadius: '16px',
                     background:
                       'linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(30, 41, 59, 0.9) 100%)',
@@ -233,6 +241,8 @@ export default function About({ settings }: { settings: any }) {
                     cursor: 'pointer',
                     position: 'relative',
                     overflow: 'hidden',
+                    maxWidth: '100%',
+                    boxSizing: 'border-box',
                   }}
                 >
                   {/* PDF / Document Sheet Badge */}
@@ -278,14 +288,15 @@ export default function About({ settings }: { settings: any }) {
                   </div>
 
                   {/* Label & Details */}
-                  <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'left' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'left', minWidth: 0, flex: 1 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                       <span
                         style={{
-                          fontSize: '0.98rem',
+                          fontSize: '0.95rem',
                           fontWeight: 800,
                           color: '#f8fafc',
                           letterSpacing: '-0.01em',
+                          whiteSpace: 'nowrap',
                         }}
                       >
                         Download CV
@@ -300,6 +311,7 @@ export default function About({ settings }: { settings: any }) {
                           color: '#38bdf8',
                           border: '1px solid rgba(56, 189, 248, 0.3)',
                           textTransform: 'uppercase',
+                          flexShrink: 0,
                         }}
                       >
                         {fileExt}
@@ -311,6 +323,9 @@ export default function About({ settings }: { settings: any }) {
                         color: '#94a3b8',
                         marginTop: 2,
                         fontWeight: 500,
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
                       }}
                     >
                       {settings?.cvFilename || 'Curriculum Vitae • Verified'}
