@@ -416,6 +416,10 @@ export default function SettingsAdmin() {
                         const reader = new FileReader();
                         reader.onloadend = () => {
                           const result = reader.result as string;
+                          if (result && result.startsWith('data:') && result.length > 50 * 1024) {
+                            alert(`File encodes to ${(result.length / 1024).toFixed(1)} KB (limit: 50 KB). Please place your CV in client/public/cv/resume.pdf and enter /cv/resume.pdf, or use a Google Drive / Dropbox URL.`);
+                            return;
+                          }
                           set('cvUrl', result);
                           set('cvFilename', file.name);
                         };

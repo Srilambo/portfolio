@@ -6,6 +6,8 @@ interface Props {
   label: string;
 }
 
+const MAX_DATA_URI_BYTES = 50 * 1024; // 50 KB limit to avoid bloating MongoDB & /api/data
+
 export default function ImagePicker({ value, onChange, label }: Props) {
   const [modalOpen, setModalOpen] = useState(false);
   const [cameraActive, setCameraActive] = useState(false);
@@ -58,7 +60,13 @@ export default function ImagePicker({ value, onChange, label }: Props) {
         canvas.height = height;
         const ctx = canvas.getContext('2d');
         if (!ctx) {
-          onChange(e.target?.result as string);
+          const raw = e.target?.result as string;
+          if (raw && raw.startsWith('data:') && raw.length > MAX_DATA_URI_BYTES) {
+            setErrorMessage(`Image is ${(raw.length / 1024).toFixed(1)} KB (limit: 50 KB). Put the image in client/public/images/ and use a path like /images/your-file.jpg or a web URL.`);
+            setModalOpen(true);
+            return;
+          }
+          onChange(raw);
           return;
         }
         
@@ -70,6 +78,11 @@ export default function ImagePicker({ value, onChange, label }: Props) {
         
         // Compress using custom resolution parameters
         const compressedBase64 = canvas.toDataURL(format, format === 'image/jpeg' ? compressionQuality : undefined);
+        if (compressedBase64.length > MAX_DATA_URI_BYTES) {
+          setErrorMessage(`Image is ${(compressedBase64.length / 1024).toFixed(1)} KB (limit: 50 KB). Put the image in client/public/images/ and enter a path like /images/your-file.jpg or a web URL.`);
+          setModalOpen(true);
+          return;
+        }
         onChange(compressedBase64);
       };
       img.onerror = () => {
@@ -178,6 +191,10 @@ export default function ImagePicker({ value, onChange, label }: Props) {
   const handleUrlSubmit = async () => {
     if (tempUrl.trim()) {
       const url = tempUrl.trim();
+      if (url.startsWith('data:') && url.length > MAX_DATA_URI_BYTES) {
+        setErrorMessage(`Data URI is ${(url.length / 1024).toFixed(1)} KB (limit: 50 KB). Use a static path like /images/your-file.jpg or a web URL.`);
+        return;
+      }
       if (autoRemoveBg && url.startsWith('http')) {
         setProcessing(true);
         setProgressMsg('Fetching image from address...');
