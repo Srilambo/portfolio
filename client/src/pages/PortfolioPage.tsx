@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import Navbar from '../components/Navbar';
 import Hero from '../components/Hero';
 import About from '../components/About';
@@ -37,15 +37,21 @@ export default function PortfolioPage() {
   });
   const [error, setError] = useState<string | null>(null);
 
+  const dataRef = useRef<any>(data);
+  useEffect(() => {
+    dataRef.current = data;
+  }, [data]);
+
   const fetchData = useCallback(async (showLoading = false) => {
-    if (showLoading && !data) setLoading(true);
+    if (showLoading && !dataRef.current) setLoading(true);
     try {
-      const res = await fetch(getApiUrl(`/api/data?t=${Date.now()}`));
+      const res = await fetch(getApiUrl('/api/data'));
       if (!res.ok) {
         const errorData = await res.json().catch(() => ({}));
         throw new Error(errorData.details || errorData.error || `HTTP Error: ${res.status}`);
       }
       const d = await res.json();
+      dataRef.current = d;
       setData(d);
       setError(null);
       try {
@@ -53,8 +59,8 @@ export default function PortfolioPage() {
       } catch (_) {}
     } catch (err: any) {
       console.warn('API fetch warning, using defaults:', err.message);
-      if (!data) {
-        setData({
+      if (!dataRef.current) {
+        const fallback = {
           settings: {},
           projects: defaultProjects,
           skills: defaultSkills,
@@ -62,12 +68,14 @@ export default function PortfolioPage() {
           blogs: [],
           services: [],
           reviews: []
-        });
+        };
+        dataRef.current = fallback;
+        setData(fallback);
       }
     } finally {
       setLoading(false);
     }
-  }, [data]);
+  }, []);
 
   useEffect(() => {
     fetchData(true);

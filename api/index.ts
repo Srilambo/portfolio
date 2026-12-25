@@ -185,9 +185,9 @@ app.get('/api/data', async (_req, res) => {
     const [projects, skills, experience, blogs, services, reviews] = await Promise.all([
       getDataStore('projects'), getDataStore('skills'), getDataStore('experience'),
       getDataStore('blogs'), getDataStore('services'),
-      Review.find({ approved: true }).sort({ createdAt: -1 }).lean()
+      Review.find({ approved: true }).select('-email').sort({ createdAt: -1 }).lean()
     ]);
-    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=300, stale-while-revalidate=600');
     res.json({ settings, projects: projects ?? [], skills: skills ?? [], experience: experience ?? [], blogs: blogs ?? [], services: services ?? [], reviews });
   } catch (err: any) { console.error('Data fetch error:', err); res.status(500).json({ error: 'Failed to fetch public data', details: err?.message }); }
 });
@@ -212,7 +212,7 @@ app.post('/api/reviews', reviewLimiter, async (req, res) => {
 });
 
 app.get('/api/reviews', async (_req, res) => {
-  try { res.json(await Review.find({ approved: true }).sort({ createdAt: -1 }).lean()); }
+  try { res.json(await Review.find({ approved: true }).select('-email').sort({ createdAt: -1 }).lean()); }
   catch { res.status(500).json({ error: 'Failed to fetch reviews.' }); }
 });
 
